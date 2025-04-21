@@ -1,0 +1,115 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "ServeHub",
+   Icon = 0, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
+   LoadingTitle = "ServeHub",
+   LoadingSubtitle = "by Pluhrz",
+   Theme = "Default", -- Check https://docs.sirius.menu/rayfield/configuration/themes
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false, -- Prevents Rayfield from warning when the script has a version mismatch with the interface
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil, -- Create a custom folder for your hub/game
+      FileName = "Big Hub"
+   },
+
+   Discord = {
+      Enabled = true, -- Prompt the user to join your Discord server if their executor supports it
+      Invite = "fbVHPKvHFw", -- The Discord invite code, do not include discord.gg/. E.g. discord.gg/ ABCD would be ABCD
+      RememberJoins = false -- Set this to false to make them join the discord every time they load it up
+   },
+
+   KeySystem = false, -- Key system is disabled
+})
+
+local MainTab = Window:CreateTab("Autofarm", nil) -- Title, Image
+local MainSection = MainTab:CreateSection("Autofarm")
+
+-- Variable to track if the autofarm is on
+local autofarmOn = false
+
+-- Create a button that toggles autofarm
+MainTab:CreateButton({
+    Name = "Toggle Autofarm",
+    Callback = function()
+        autofarmOn = not autofarmOn
+        Rayfield:Notify({
+            Title = "Autofarm",
+            Content = "Autofarm is now " .. (autofarmOn and "ON" or "OFF"),
+            Duration = 3
+        })
+    end
+})
+
+-- Function to get the tool from the player's backpack
+local function getTool()
+    for _, tool in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do
+        if tool:IsA("Tool") then
+            return tool
+        end
+    end
+end
+
+-- Function to equip the tool
+local function equipTool()
+    local tool = getTool()
+    if tool then
+        tool.Parent = game.Players.LocalPlayer.Character
+    end
+end
+
+-- Function to aim at the target (enemy)
+local function aimAtTarget(target)
+    local hrpTarget = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+    if hrpTarget then
+        local dir = (hrpTarget.Position - workspace.CurrentCamera.CFrame.Position).Unit
+        workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, workspace.CurrentCamera.CFrame.Position + dir)
+    end
+end
+
+-- Function to find the closest enemy
+local function getClosestEnemy()
+    local closest
+    local shortestDist = math.huge
+
+    for _, player in pairs(game.Players:GetPlayers()) do
+        if player ~= game.Players.LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local dist = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).Magnitude
+            if dist < shortestDist and player.Character:FindFirstChild("Humanoid") and player.Character.Humanoid.Health > 0 then
+                shortestDist = dist
+                closest = player
+            end
+        end
+    end
+
+    return closest
+end
+
+-- Main autofarm loop
+task.spawn(function()
+    while true do
+        if autofarmOn then
+            local enemy = getClosestEnemy()
+
+            if enemy and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
+                local enemyHRP = enemy.Character.HumanoidRootPart
+                local enemyHum = enemy.Character.Humanoid
+
+                equipTool()
+
+                repeat
+                    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = enemyHRP.CFrame * CFrame.new(0, 7, 0)
+                    aimAtTarget(enemy)
+                    wait(0.1)
+                until not enemyHum or enemyHum.Health <= 0 or not autofarmOn
+            else
+                wait(0.5)
+            end
+        else
+            wait(0.5)
+        end
+    end
+end)
