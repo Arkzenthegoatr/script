@@ -361,15 +361,15 @@ local function bindSkidWareCharacter(player,isActive)
         end
     end)
 end
--- A teleport replaces the DataModel and kills everything running in it, and autoexec only
--- fires when Real injects - not on a rejoin, even though it stays attached. So each run
--- re-arms queue_on_teleport, which runs the loader again in whatever place comes next.
--- The workspace copy is what it loads, because readfile cannot reach Real's autoexec folder.
+-- Re-arm the loader after teleporting by fetching this script from GitHub Raw.
+-- Replace the placeholder below with the Raw URL for this file in your repository.
 do
-    -- The executor exposes these on the global table, which rawget on getfenv does not see.
-    local queue=queue_on_teleport or queueonteleport
-    if queue and isfile and isfile("ZyrnixxGPO/hub.luau") then
-        pcall(queue,'task.wait(1);pcall(function() loadstring(readfile("ZyrnixxGPO/hub.luau"))() end)')
+    local queue = queue_on_teleport or queueonteleport
+    local scriptUrl = "https://raw.githubusercontent.com/Arkzenthegoatr/script/refs/heads/main/mugen%20script"
+
+    if queue and scriptUrl ~= "https://raw.githubusercontent.com/Arkzenthegoatr/script/refs/heads/main/mugen%20script" then
+        local queuedCode = 'task.wait(1);pcall(function() loadstring(game:HttpGet("' .. scriptUrl .. '"))() end)'
+        pcall(queue, queuedCode)
     end
 end
 
