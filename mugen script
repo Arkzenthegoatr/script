@@ -6439,7 +6439,7 @@ profile.gkkBoatWait=math.clamp(tonumber(profile.gkkBoatWait) or 4,1,15)
 profile.gkkCruise=math.clamp(math.round(tonumber(profile.gkkCruise) or 600),50,2000)
 profile.gkkSea=tonumber(profile.gkkSea)==1 and 1 or 2
 profile.gkkClimbStep=math.clamp(math.round(tonumber(profile.gkkClimbStep) or 10),2,40)
-profile.gkkClimbMax=math.clamp(math.round(tonumber(profile.gkkClimbMax) or 150),0,150)
+profile.gkkClimbMax=math.clamp(math.round(tonumber(profile.gkkClimbMax) or 150),0,250)
 profile.gkkUnderRadius=math.clamp(math.round(tonumber(profile.gkkUnderRadius) or 20),5,80)
 if profile.gkkName=="" then profile.gkkName="kraken" end
 gkk={enabled=false,phase="idle",status="Disabled",count=0,added=0,cycle=0}
@@ -6832,7 +6832,7 @@ task.spawn(function()
             Callback=globals.RecoveryBanditController.gkkRestart})
         gkkTab:Slider({Title="Height added before giving up (studs)",
             Desc="At the anchor spot, how far up the climb is allowed to go to get the krakens underneath you.",
-            Value={Min=0,Max=300,Default=profile.gkkClimbMax},Step=10,
+            Value={Min=0,Max=250,Default=profile.gkkClimbMax},Step=10,
             Callback=function(value) profile.gkkClimbMax=value;saveFarmPending=true end})
         gkkTab:Slider({Title="Climb step (studs)",Desc="How much height each climb step adds, about once a second.",
             Value={Min=2,Max=40,Default=profile.gkkClimbStep},Step=2,
