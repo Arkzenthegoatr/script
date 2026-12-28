@@ -6832,7 +6832,7 @@ task.spawn(function()
             Callback=globals.RecoveryBanditController.gkkRestart})
         gkkTab:Slider({Title="Height added before giving up (studs)",
             Desc="At the anchor spot, how far up the climb is allowed to go to get the krakens underneath you.",
-            Value={Min=0,Max=150,Default=profile.gkkClimbMax},Step=10,
+            Value={Min=0,Max=300,Default=profile.gkkClimbMax},Step=10,
             Callback=function(value) profile.gkkClimbMax=value;saveFarmPending=true end})
         gkkTab:Slider({Title="Climb step (studs)",Desc="How much height each climb step adds, about once a second.",
             Value={Min=2,Max=40,Default=profile.gkkClimbStep},Step=2,
